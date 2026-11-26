@@ -1,13 +1,12 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
-import { body, cc, subject } from '../email-template';
 import { sendApplication } from './actions';
 import { isEmail, uniqueRecipients } from './email-addresses';
 import { resumeError } from './resume';
 
 const storageKey = 'internship-mailer:settings';
-const defaults = { cc, subject, body };
+const defaults = { cc: '', subject: '', body: '' };
 
 export function SendForm({ sender, configured, connectionError }) {
   const [settings, setSettings] = useState(defaults);

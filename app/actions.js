@@ -2,7 +2,6 @@
 
 import nodemailer from 'nodemailer';
 import { cookies } from 'next/headers';
-import { cc as defaultCc } from '../email-template.js';
 import { gmailSession, sessionCookie, stateCookie } from './gmail';
 import { isEmail } from './email-addresses';
 import { resumeError, resumeType } from './resume';
@@ -20,7 +19,7 @@ export async function sendApplication(message, attachment) {
   const fields = ['to', 'from', 'subject', 'body'];
   if (fields.some((field) => typeof message[field] !== 'string')) return { error: 'Enter your email settings.' };
 
-  const { to, from, cc = defaultCc, subject, body } = message;
+  const { to, from, cc = '', subject, body } = message;
   if (from !== session.email) return { error: 'The connected Gmail account changed. Reload the page before sending.' };
   if (!isEmail(to)) {
     return { error: 'Check the recipient address.' };
@@ -30,9 +29,6 @@ export async function sendApplication(message, attachment) {
   }
   if (!subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) {
     return { error: 'Enter a subject and message within the character limits.' };
-  }
-  if (/\[Your [^\]]+\]/i.test(subject + '\n' + body)) {
-    return { error: 'Replace the bracketed placeholders before sending.' };
   }
   if (attachment !== undefined && !(attachment instanceof FormData)) {
     return { error: 'Choose a PDF or DOCX résumé.' };
