@@ -21,7 +21,7 @@ export default async function Home({ searchParams }) {
         <div className="top-actions">
           <ThemeToggle />
           <details className="account-menu">
-            <summary>{session?.email ?? 'Sender settings'} <span aria-hidden="true">v</span></summary>
+            <summary>{session?.email ?? 'Sender settings'}</summary>
             <div className="account-popover">
               <p className="menu-label">Sender account</p>
               {session ? <p className="account-email">{session.email}</p> : <p className="menu-muted">No Gmail account connected</p>}
@@ -33,9 +33,7 @@ export default async function Home({ searchParams }) {
       </header>
 
       <div className="intro">
-        <p className="eyebrow">Email workspace</p>
         <h1>Internship applications</h1>
-        <p>Prepare once. Send a polished application to every recruiter.</p>
       </div>
 
       <SendForm sender={session?.email ?? ''} configured={configured} connectionError={connectionErrors.get(gmail)} />
