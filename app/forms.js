@@ -67,12 +67,12 @@ export function SendForm({ sender, configured, connectionError }) {
     if (preset) saveSettings({ ...settings, subject: preset.subject, body: preset.body });
   }
 
-  function deletePreset() {
-    if (!selectedPreset) return;
+  function deletePreset(name = selectedPreset) {
+    if (!name) return;
     const next = { ...presets };
-    delete next[selectedPreset];
+    delete next[name];
     setPresets(next);
-    setSelectedPreset('');
+    if (selectedPreset === name) setSelectedPreset('');
     try {
       localStorage.setItem(presetsStorageKey, JSON.stringify(next));
     } catch {
@@ -174,13 +174,15 @@ export function SendForm({ sender, configured, connectionError }) {
         <h2 id="preset-title">Message presets</h2>
         <p className="card-description">Save common subject lines and message bodies for your next application.</p>
         <div className="preset-tools">
-          <label htmlFor="preset">Saved preset</label>
-          <div className="preset-row">
-            <select id="preset" value={selectedPreset} onChange={(event) => loadPreset(event.target.value)}>
-              <option value="">Choose a preset</option>
-              {Object.keys(presets).sort().map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
-            <button type="button" className="recipient-button" disabled={!selectedPreset} onClick={deletePreset}>Delete</button>
+          <label>Saved presets</label>
+          <div className="preset-list" aria-label="Saved presets">
+            {Object.keys(presets).sort().map((name) => (
+              <div className={`preset-item${selectedPreset === name ? ' active' : ''}`} key={name}>
+                <button type="button" className="preset-choice" onClick={() => loadPreset(name)}>{name}</button>
+                <button type="button" className="preset-delete" aria-label={`Delete ${name} preset`} onClick={() => deletePreset(name)}>×</button>
+              </div>
+            ))}
+            {!Object.keys(presets).length && <p className="empty-presets">No presets yet. Save your current message below.</p>}
           </div>
           <label htmlFor="preset-name">Save current subject and body as</label>
           <div className="preset-row">
