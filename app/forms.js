@@ -140,25 +140,10 @@ export function SendForm({ sender, configured, connectionError }) {
             onClick={() => setRecipientList((addresses) => [...addresses, ''])}>+ Add another email</button>
           <label htmlFor="cc">CC (optional)</label>
           <input id="cc" name="cc" type="email" maxLength={254} value={settings.cc} onChange={update} />
-          <div className="preset-tools">
-            <label htmlFor="preset">Subject and body preset</label>
-            <div className="preset-row">
-              <select id="preset" value={selectedPreset} onChange={(event) => loadPreset(event.target.value)}>
-                <option value="">Choose a preset</option>
-                {Object.keys(presets).sort().map((name) => <option key={name} value={name}>{name}</option>)}
-              </select>
-              <button type="button" className="recipient-button" disabled={!selectedPreset} onClick={deletePreset}>Delete</button>
-            </div>
-            <div className="preset-row">
-              <input aria-label="Preset name" placeholder="New preset name" maxLength={80} value={presetName}
-                onChange={(event) => setPresetName(event.target.value)} />
-              <button type="button" className="recipient-button" disabled={!presetName.trim()} onClick={savePreset}>Save</button>
-            </div>
-          </div>
           <label htmlFor="subject">Subject</label>
           <input id="subject" name="subject" maxLength={200} required value={settings.subject} onChange={update} />
           <label htmlFor="body">Body</label>
-          <textarea id="body" name="body" rows={11} maxLength={20000} required value={settings.body} onChange={update} />
+          <textarea id="body" name="body" rows={7} maxLength={20000} required value={settings.body} onChange={update} />
           <label htmlFor="resume">Résumé (optional)</label>
           <input id="resume" type="file" accept=".pdf,.docx" aria-describedby="resume-hint"
             onChange={(event) => {
@@ -184,13 +169,30 @@ export function SendForm({ sender, configured, connectionError }) {
         {result.accepted > 0 && <p className="success" role="status">Gmail accepted {result.accepted} {result.accepted === 1 ? 'email' : 'emails'} for delivery.</p>}
       </section>
 
-      <section className="card" aria-labelledby="settings-title">
-        <h2 id="settings-title">Sender settings</h2>
-        {sender && <p className="connected">Connected as <strong>{sender}</strong></p>}
-        {configured && <a className="connect" href="/api/gmail/connect">{sender ? 'Reconnect or switch account' : 'Connect Gmail'}</a>}
+      <aside className="card preset-card" aria-labelledby="preset-title">
+        <div className="card-kicker">Reusable copy</div>
+        <h2 id="preset-title">Message presets</h2>
+        <p className="card-description">Save common subject lines and message bodies for your next application.</p>
+        <div className="preset-tools">
+          <label htmlFor="preset">Saved preset</label>
+          <div className="preset-row">
+            <select id="preset" value={selectedPreset} onChange={(event) => loadPreset(event.target.value)}>
+              <option value="">Choose a preset</option>
+              {Object.keys(presets).sort().map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+            <button type="button" className="recipient-button" disabled={!selectedPreset} onClick={deletePreset}>Delete</button>
+          </div>
+          <label htmlFor="preset-name">Save current subject and body as</label>
+          <div className="preset-row">
+            <input id="preset-name" aria-label="Preset name" placeholder="e.g. Software internship" maxLength={80} value={presetName}
+              onChange={(event) => setPresetName(event.target.value)} />
+            <button type="button" className="recipient-button" disabled={!presetName.trim()} onClick={savePreset}>Save</button>
+          </div>
+        </div>
+        <p className="hint">Presets are saved only in this browser.</p>
         {!configured && <p className="hint">Google OAuth setup is required before you can connect Gmail.</p>}
         {connectionError && <p className="error" role="alert">{connectionError}</p>}
-      </section>
+      </aside>
     </form>
   );
 }
