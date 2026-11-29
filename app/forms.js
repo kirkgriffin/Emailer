@@ -6,6 +6,7 @@ import { isEmail, uniqueRecipients } from './email-addresses';
 import { resumeError } from './resume';
 
 const storageKey = 'internship-mailer:settings';
+const presetsStorageKey = 'internship-mailer:presets';
 const defaults = { cc: '', subject: '', body: '' };
 
 export function SendForm({ sender, configured, connectionError }) {
@@ -13,6 +14,9 @@ export function SendForm({ sender, configured, connectionError }) {
   const [recipientList, setRecipientList] = useState(['']);
   const [resume, setResume] = useState(null);
   const [uploadError, setUploadError] = useState('');
+  const [presets, setPresets] = useState({});
+  const [presetName, setPresetName] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState('');
 
   useEffect(() => {
     try {
@@ -21,19 +25,58 @@ export function SendForm({ sender, configured, connectionError }) {
         const { subject, body } = saved;
         setSettings({ cc: typeof saved.cc === 'string' ? saved.cc : defaults.cc, subject, body });
       }
+      const savedPresets = JSON.parse(localStorage.getItem(presetsStorageKey));
+      if (savedPresets && typeof savedPresets === 'object' && !Array.isArray(savedPresets)) {
+        setPresets(savedPresets);
+      }
     } catch {
       // The form remains usable when browser storage is unavailable.
     }
   }, []);
 
-  function update(event) {
-    const { name, value } = event.target;
-    const next = { ...settings, [name]: value };
+  function saveSettings(next) {
     setSettings(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       // Edits remain available in the current page.
+    }
+  }
+
+  function update(event) {
+    const { name, value } = event.target;
+    saveSettings({ ...settings, [name]: value });
+  }
+
+  function savePreset() {
+    const name = presetName.trim();
+    if (!name) return;
+    const next = { ...presets, [name]: { subject: settings.subject, body: settings.body } };
+    setPresets(next);
+    setSelectedPreset(name);
+    try {
+      localStorage.setItem(presetsStorageKey, JSON.stringify(next));
+    } catch {
+      // The preset remains available in the current page.
+    }
+  }
+
+  function loadPreset(name) {
+    setSelectedPreset(name);
+    const preset = presets[name];
+    if (preset) saveSettings({ ...settings, subject: preset.subject, body: preset.body });
+  }
+
+  function deletePreset() {
+    if (!selectedPreset) return;
+    const next = { ...presets };
+    delete next[selectedPreset];
+    setPresets(next);
+    setSelectedPreset('');
+    try {
+      localStorage.setItem(presetsStorageKey, JSON.stringify(next));
+    } catch {
+      // The preset is removed from the current page.
     }
   }
 
@@ -97,6 +140,21 @@ export function SendForm({ sender, configured, connectionError }) {
             onClick={() => setRecipientList((addresses) => [...addresses, ''])}>+ Add another email</button>
           <label htmlFor="cc">CC (optional)</label>
           <input id="cc" name="cc" type="email" maxLength={254} value={settings.cc} onChange={update} />
+          <div className="preset-tools">
+            <label htmlFor="preset">Subject and body preset</label>
+            <div className="preset-row">
+              <select id="preset" value={selectedPreset} onChange={(event) => loadPreset(event.target.value)}>
+                <option value="">Choose a preset</option>
+                {Object.keys(presets).sort().map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <button type="button" className="recipient-button" disabled={!selectedPreset} onClick={deletePreset}>Delete</button>
+            </div>
+            <div className="preset-row">
+              <input aria-label="Preset name" placeholder="New preset name" maxLength={80} value={presetName}
+                onChange={(event) => setPresetName(event.target.value)} />
+              <button type="button" className="recipient-button" disabled={!presetName.trim()} onClick={savePreset}>Save</button>
+            </div>
+          </div>
           <label htmlFor="subject">Subject</label>
           <input id="subject" name="subject" maxLength={200} required value={settings.subject} onChange={update} />
           <label htmlFor="body">Body</label>

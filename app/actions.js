@@ -2,7 +2,7 @@
 
 import nodemailer from 'nodemailer';
 import { cookies } from 'next/headers';
-import { gmailSession, sessionCookie, stateCookie } from './gmail';
+import { sessionCookie, stateCookie, validGmailSession } from './gmail';
 import { isEmail } from './email-addresses';
 import { resumeError, resumeType } from './resume';
 
@@ -13,7 +13,7 @@ export async function disconnectGmail() {
 }
 
 export async function sendApplication(message, attachment) {
-  const session = await gmailSession();
+  const session = await validGmailSession();
   if (!session) return { error: 'Connect Gmail again before sending.' };
   if (!message || typeof message !== 'object') return { error: 'Enter your email settings.' };
   const fields = ['to', 'from', 'subject', 'body'];

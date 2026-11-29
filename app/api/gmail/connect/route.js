@@ -17,7 +17,8 @@ export function GET(request) {
     state,
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     code_challenge_method: 'S256',
-    prompt: 'select_account',
+    access_type: 'offline',
+    prompt: 'select_account consent',
   });
 
   const response = NextResponse.redirect(authorize);

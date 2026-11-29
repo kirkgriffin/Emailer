@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cookieOptions, googleConfig, sealSession, sendScope, sessionCookie, stateCookie } from '../../../gmail';
+import { cookieOptions, googleConfig, persistentSessionMaxAge, sealSession, sendScope, sessionCookie, stateCookie } from '../../../gmail';
 
 export async function GET(request) {
   const config = googleConfig();
@@ -37,7 +37,7 @@ export async function GET(request) {
     const token = await tokenResponse.json();
     if (!token.scope?.split(' ').includes(sendScope)) return finish('permission');
     const maxAge = Math.min(3600, Math.floor(token.expires_in) - 30);
-    if (!token.access_token || !(maxAge > 0)) return finish('failed');
+    if (!token.access_token || !token.refresh_token || !(maxAge > 0)) return finish('failed');
 
     const profileResponse = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: 'Bearer ' + token.access_token },
@@ -52,8 +52,9 @@ export async function GET(request) {
     response.cookies.set(sessionCookie, sealSession(config, {
       email: profile.email,
       accessToken: token.access_token,
+      refreshToken: token.refresh_token,
       expiresAt: Date.now() + maxAge * 1000,
-    }), cookieOptions(config, maxAge));
+    }), cookieOptions(config, persistentSessionMaxAge));
     return response;
   } catch {
     return finish('failed');
