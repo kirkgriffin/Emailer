@@ -20,7 +20,7 @@ Use Node.js 20.9 or newer. Copy `.env.example` to `.env.local` and complete the 
 3. Optionally choose a PDF or DOCX résumé up to 3 MB. The app attaches the file to every email in the batch. Select it again after reloading the page.
 4. Enter a recipient address and click **Add another email** for each additional recipient, then click **Send email**. Keep the page open while the app sends. Each unique address gets a separate message using the same CC setting. If a send fails, the app stops and keeps the remaining addresses in the form.
 
-The CC address, subject, and message are saved in your browser. The Gmail connection uses a short-lived encrypted cookie and requires reconnecting after about an hour. **Disconnect Gmail** clears the local connection. To revoke the app's Google authorization, use [Google Account connections](https://myaccount.google.com/connections).
+The CC address, subject, and message are saved in your browser. The Gmail connection uses an encrypted persistent cookie and remains connected when the browser is closed. Gmail access tokens are renewed automatically while the connection is used. **Disconnect Gmail** is the manual logout and clears the local connection. To revoke the app's Google authorization, use [Google Account connections](https://myaccount.google.com/connections).
 
 ## Deploy to Vercel
 
